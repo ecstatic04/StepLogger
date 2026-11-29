@@ -8,14 +8,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: unzip -q StepLogger.zip
+      - run: unzip -q StepLogger2.zip
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 17
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: 8.9
+          gradle-version: 8.13
           build-root-directory: StepLogger
       - run: gradle assembleDebug --no-daemon
         working-directory: StepLogger
