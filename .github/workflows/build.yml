@@ -8,15 +8,26 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: unzip -q StepLogger2.zip
-      - uses: actions/setup-java@v4
+      - name: Unpack newest zip
+        run: |
+          ZIP=$(ls StepLogger*.zip | sort -V | tail -n 1)
+          echo "Using $ZIP"
+          unzip -q "$ZIP"
+      - name: Use my icon
+        run: |
+          if [ -f icon.png ]; then
+            cp icon.png StepLogger/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
+            echo "Custom icon applied"
+          else
+            echo "No icon.png found, using default"
+          fi
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 17
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 8.13
-          build-root-directory: StepLogger
       - run: gradle assembleDebug --no-daemon
         working-directory: StepLogger
       - uses: actions/upload-artifact@v4
