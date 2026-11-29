@@ -8,19 +8,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - name: Unpack newest zip
         run: |
-          ZIP=$(ls StepLogger*.zip | sort -V | tail -n 1)
-          echo "Using $ZIP"
+          ZIP=$(for f in *.zip; do echo "$(git log -1 --format=%ct -- "$f") $f"; done | sort -n | tail -n 1 | cut -d' ' -f2-)
+          echo "Using: $ZIP"
           unzip -q "$ZIP"
-      - name: Use my icon
-        run: |
-          if [ -f icon.png ]; then
-            cp icon.png StepLogger/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
-            echo "Custom icon applied"
-          else
-            echo "No icon.png found, using default"
-          fi
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
